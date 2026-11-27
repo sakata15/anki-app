@@ -36,36 +36,58 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* ===== ホーム画面（資格一覧） ===== */
-  .home-view {
+  /* ===== ホーム画面（資格一覧） & 教材一覧画面 ===== */
+  .list-view {
     flex: 1;
     max-width: 720px;
     width: 100%;
     margin: 0 auto;
-    padding: 28px 16px 60px;
+    padding: 24px 16px 60px;
   }
-  .home-header {
+  .top-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .back-pill-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 7px 14px;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .back-pill-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .view-header {
     text-align: center;
     color: #fff;
     margin-bottom: 24px;
   }
-  .home-header h1 {
+  .view-header h1 {
     margin: 0 0 6px;
     font-size: 1.45rem;
     color: #f472b6;
     letter-spacing: 0.03em;
   }
-  .home-header p {
+  .view-header p {
     margin: 0;
     font-size: 0.85rem;
     color: #cbd5e1;
   }
-  .exam-grid {
+  .card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 14px;
   }
-  .exam-card {
+  .item-card {
     position: relative;
     background: #fff;
     border-radius: 14px;
@@ -79,25 +101,25 @@
     justify-content: space-between;
     min-height: 112px;
   }
-  .exam-card:hover {
+  .item-card:hover {
     transform: translateY(-2px);
     border-color: var(--primary);
   }
-  .exam-card-title {
+  .item-card-title {
     font-size: 1.12rem;
     font-weight: bold;
     color: #0f172a;
-    margin: 0 24px 10px 0;
+    margin: 0 54px 10px 0;
     line-height: 1.4;
   }
-  .exam-card-meta {
+  .item-card-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-size: 0.8rem;
     color: #64748b;
   }
-  .exam-count-pill {
+  .count-pill {
     background: var(--primary-light);
     color: #be185d;
     border: 1px solid #fbcfe8;
@@ -105,17 +127,21 @@
     border-radius: 99px;
     font-weight: bold;
   }
-  .exam-del-btn {
+  .card-actions {
     position: absolute;
     top: 10px;
     right: 10px;
+    display: flex;
+    gap: 5px;
+  }
+  .card-icon-btn {
     width: 26px;
     height: 26px;
     border-radius: 50%;
     border: none;
     background: #f1f5f9;
     color: #64748b;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     line-height: 1;
     display: flex;
     align-items: center;
@@ -123,11 +149,15 @@
     cursor: pointer;
     padding: 0;
   }
-  .exam-del-btn:hover {
+  .card-icon-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .card-icon-btn.del:hover {
     background: #fee2e2;
     color: #dc2626;
   }
-  .add-exam-card {
+  .add-card {
     background: rgba(255, 255, 255, 0.08);
     border: 2px dashed #64748b;
     border-radius: 14px;
@@ -142,11 +172,11 @@
     transition: background 0.15s ease, border-color 0.15s ease;
     text-align: center;
   }
-  .add-exam-card:hover {
+  .add-card:hover {
     background: rgba(236, 72, 153, 0.15);
     border-color: #f472b6;
   }
-  .add-exam-plus {
+  .add-plus {
     font-size: 1.6rem;
     font-weight: bold;
     color: #f472b6;
@@ -185,23 +215,23 @@
     gap: 4px;
     align-items: center;
   }
-  .btn-home {
+  .btn-nav {
     background: #f1f5f9;
     color: #0f172a;
     font-weight: bold;
     border-color: #cbd5e1;
     white-space: nowrap;
   }
-  .btn-home:hover { background: #e2e8f0; }
-  .current-exam-badge {
-    font-size: 0.78rem;
+  .btn-nav:hover { background: #e2e8f0; }
+  .current-badge {
+    font-size: 0.76rem;
     font-weight: bold;
     color: #be185d;
     background: #fdf2f8;
     border: 1px solid #f9a8d4;
     padding: 4px 8px;
     border-radius: 6px;
-    max-width: 130px;
+    max-width: 150px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -237,10 +267,10 @@
   }
   @media (min-width: 640px) {
     #fileSelect { max-width: 240px; }
-    .current-exam-badge { max-width: 200px; font-size: 0.84rem; }
+    .current-badge { max-width: 240px; font-size: 0.84rem; }
     button, select, .file-btn { font-size: 0.84rem; padding: 6px 10px; }
   }
-  button:hover:not(:disabled):not(.exam-del-btn) { background: #fdf2f8; }
+  button:hover:not(:disabled):not(.card-icon-btn):not(.back-pill-btn) { background: #fdf2f8; }
   button:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-toggle {
     background: #fce7f3;
@@ -336,22 +366,34 @@
 <body>
 
 <!-- ===== 1. ホーム画面（資格一覧） ===== -->
-<div class="home-view" id="homeView">
-  <div class="home-header">
+<div class="list-view" id="homeView">
+  <div class="view-header">
     <h1>資格試験 PDF暗記ノート</h1>
     <p>学習する資格をタップしてください（＋から自由に資格を追加できます）</p>
   </div>
-  <div class="exam-grid" id="examGrid"></div>
+  <div class="card-grid" id="examGrid"></div>
 </div>
 
-<!-- ===== 2. 暗記ページ（PDF演習画面） ===== -->
+<!-- ===== 2. 教材一覧画面（資格の中のフォルダ分け） ===== -->
+<div class="list-view" id="deckView" style="display:none;">
+  <div class="top-nav-bar">
+    <button type="button" id="backToHomeBtn" class="back-pill-btn">🏠 資格一覧へ戻る</button>
+  </div>
+  <div class="view-header">
+    <h1 id="deckViewTitle">基本情報</h1>
+    <p>教材・問題集を選択してください（＋から教材を追加できます）</p>
+  </div>
+  <div class="card-grid" id="deckGrid"></div>
+</div>
+
+<!-- ===== 3. 暗記ページ（PDF演習画面） ===== -->
 <div class="study-view" id="studyView">
   <header>
     <div class="toolbar">
       <div class="group">
-        <button type="button" id="homeBtn" class="btn-home" title="資格一覧に戻る">🏠 ホーム</button>
-        <span class="current-exam-badge" id="currentExamBadge">基本情報</span>
-        <label class="file-btn" title="この資格にPDFを追加">
+        <button type="button" id="backToDecksBtn" class="btn-nav" title="教材一覧に戻る">📚 教材一覧</button>
+        <span class="current-badge" id="currentContextBadge" title="現在の資格・教材">基本情報 / 教材1</span>
+        <label class="file-btn" title="この教材にPDFを追加">
           📂 PDF追加
           <input type="file" id="pdfInput" accept="application/pdf" multiple>
         </label>
@@ -370,21 +412,21 @@
         <button id="zoomInBtn" disabled>＋</button>
         <button id="toggleAllBtn" class="btn-toggle" disabled>全表示/隠し</button>
         <span class="status-badge" id="maskCountBadge">0箇所</span>
-        <button id="clearStorageBtn" class="btn-clear" disabled title="この資格のPDFデータを削除">🗑</button>
+        <button id="clearStorageBtn" class="btn-clear" disabled title="この教材のPDFデータを削除">🗑</button>
       </div>
     </div>
   </header>
 
   <main id="mainArea">
     <div class="empty-guide" id="emptyGuide">
-      <h2 id="guideTitle" style="margin-top:0;color:#db2777;font-size:1.2rem;">基本情報 PDF暗記シート</h2>
+      <h2 id="guideTitle" style="margin-top:0;color:#db2777;font-size:1.2rem;">PDF暗記シート</h2>
       <p style="color:#475569;font-size:0.9rem;line-height:1.7;">
         左上の「<strong>📂 PDF追加</strong>」から、<br>
-        <strong id="guideTargetText">基本情報</strong> のPDFファイルをまとめて選択できます。
+        <strong id="guideTargetText">この教材</strong> のPDFファイルをまとめて選択できます。
       </p>
       <p style="color:#64748b;font-size:0.8rem;margin-bottom:0;line-height:1.65;">
-        ・取り込んだPDFは資格ごとにスマホ内へ自動保存されます<br>
-        ・左上の「🏠 ホーム」からいつでも別の資格に切り替えられます<br>
+        ・取り込んだPDFは教材ごとにスマホ内へ自動保存されます<br>
+        ・左上の「📚 教材一覧」から同じ資格の別教材に切り替えられます<br>
         ・オフライン環境（地下鉄や機内モード）でもそのまま学習できます
       </p>
     </div>
@@ -397,7 +439,6 @@
 </div>
 
 <script>
-// Service Worker 登録（オフライン・PWA起動用）
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -410,7 +451,9 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 const DB_NAME = 'fe_pdf_anki_db';
 const STORE_NAME = 'pdf_files';
 const EXAMS_LIST_KEY = 'pdf_anki_exams_list_v1';
-const STATE_KEY_PREFIX = 'fe_pdf_anki_state_v3_';
+const DECKS_MAP_KEY = 'pdf_anki_decks_map_v1';
+const STATE_KEY_PREFIX = 'fe_pdf_anki_state_v4_';
+const LEGACY_STATE_PREFIX = 'fe_pdf_anki_state_v3_';
 
 const DEFAULT_EXAMS = [
   { id: 'fe', name: '基本情報' },
@@ -434,8 +477,42 @@ function saveExamList(list) {
   localStorage.setItem(EXAMS_LIST_KEY, JSON.stringify(list));
 }
 
+function loadDecksMap() {
+  try {
+    const raw = localStorage.getItem(DECKS_MAP_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (e) {}
+  return {};
+}
+
+function saveDecksMap(map) {
+  localStorage.setItem(DECKS_MAP_KEY, JSON.stringify(map));
+}
+
+function getDecksForExam(examId) {
+  const map = loadDecksMap();
+  if (!Array.isArray(map[examId]) || map[examId].length === 0) {
+    // 初回はデフォルトの教材（既存PDFがある場合はそこに自動引き継ぎ）を1つ用意
+    map[examId] = [
+      { id: 'default', name: 'メイン教材（テキスト・ドリル）' }
+    ];
+    saveDecksMap(map);
+  }
+  return map[examId];
+}
+
+function setDecksForExam(examId, decks) {
+  const map = loadDecksMap();
+  map[examId] = decks;
+  saveDecksMap(map);
+}
+
 let examList = loadExamList();
 let currentExam = null;
+let currentDeck = null;
 let loadedFiles = [];
 let currentFileIndex = 0;
 let pdfDoc = null;
@@ -448,9 +525,13 @@ let renderTask = null;
 
 const homeView = document.getElementById('homeView');
 const examGrid = document.getElementById('examGrid');
+const deckView = document.getElementById('deckView');
+const backToHomeBtn = document.getElementById('backToHomeBtn');
+const deckViewTitle = document.getElementById('deckViewTitle');
+const deckGrid = document.getElementById('deckGrid');
 const studyView = document.getElementById('studyView');
-const homeBtn = document.getElementById('homeBtn');
-const currentExamBadge = document.getElementById('currentExamBadge');
+const backToDecksBtn = document.getElementById('backToDecksBtn');
+const currentContextBadge = document.getElementById('currentContextBadge');
 const pdfInput = document.getElementById('pdfInput');
 const fileSelect = document.getElementById('fileSelect');
 const prevBtn = document.getElementById('prevBtn');
@@ -471,6 +552,7 @@ const canvas = document.getElementById('pdfCanvas');
 const ctx = canvas.getContext('2d');
 const overlayLayer = document.getElementById('overlayLayer');
 
+// --- IndexedDB 操作（資格ID + 教材ID の3階層対応・旧データ互換） ---
 function openDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
@@ -485,8 +567,8 @@ function openDB() {
   });
 }
 
-function makeDBKey(examId, displayName) {
-  return `${examId}::${displayName}`;
+function makeDBKey(examId, deckId, displayName) {
+  return `${examId}::${deckId}::${displayName}`;
 }
 
 async function getAllRecordsFromDB() {
@@ -500,21 +582,44 @@ async function getAllRecordsFromDB() {
   });
 }
 
-function belongsToExam(rec, examId) {
-  if (!rec.subject && !rec.name.includes('::')) {
-    return examId === 'fe';
+// レコードがどの資格に属するか判定
+function getRecordExamId(rec) {
+  if (rec.examId) return rec.examId;
+  if (rec.subject) return rec.subject;
+  if (rec.name && rec.name.includes('::')) {
+    return rec.name.split('::')[0];
   }
-  return (rec.subject || rec.name.split('::')[0]) === examId;
+  return 'fe';
 }
 
-async function saveFilesToDB(examId, items) {
+// レコードがどの教材に属するか判定（旧2階層データは 'default' 教材として扱う）
+function getRecordDeckId(rec) {
+  if (rec.deckId) return rec.deckId;
+  if (rec.name) {
+    const parts = rec.name.split('::');
+    if (parts.length >= 3) return parts[1];
+  }
+  return 'default';
+}
+
+function belongsToExam(rec, examId) {
+  return getRecordExamId(rec) === examId;
+}
+
+function belongsToDeck(rec, examId, deckId) {
+  return getRecordExamId(rec) === examId && getRecordDeckId(rec) === deckId;
+}
+
+async function saveFilesToDB(examId, deckId, items) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     const store = tx.objectStore(STORE_NAME);
     items.forEach(item => {
       store.put({
-        name: makeDBKey(examId, item.displayName),
+        name: makeDBKey(examId, deckId, item.displayName),
+        examId,
+        deckId,
         subject: examId,
         displayName: item.displayName,
         buffer: item.buffer
@@ -525,19 +630,19 @@ async function saveFilesToDB(examId, items) {
   });
 }
 
-async function loadFilesByExam(examId) {
+async function loadFilesByDeck(examId, deckId) {
   const all = await getAllRecordsFromDB();
   return all
-    .filter(rec => belongsToExam(rec, examId))
+    .filter(rec => belongsToDeck(rec, examId, deckId))
     .map(rec => ({
       dbKey: rec.name,
-      displayName: rec.displayName || rec.name.replace(/^[^:]+::/, ''),
+      displayName: rec.displayName || rec.name.split('::').pop(),
       buffer: rec.buffer
     }));
 }
 
-async function clearExamInDB(examId) {
-  const targetItems = await loadFilesByExam(examId);
+async function clearDeckInDB(examId, deckId) {
+  const targetItems = await loadFilesByDeck(examId, deckId);
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -548,18 +653,38 @@ async function clearExamInDB(examId) {
   });
 }
 
+async function clearExamInDB(examId) {
+  const all = await getAllRecordsFromDB();
+  const targets = all.filter(rec => belongsToExam(rec, examId));
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const store = tx.objectStore(STORE_NAME);
+    targets.forEach(item => store.delete(item.name));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function getStateKey(examId, deckId) {
+  return `${STATE_KEY_PREFIX}${examId}__${deckId}`;
+}
+
 function saveLastState() {
-  if (!currentExam || !loadedFiles[currentFileIndex]) return;
-  localStorage.setItem(STATE_KEY_PREFIX + currentExam.id, JSON.stringify({
+  if (!currentExam || !currentDeck || !loadedFiles[currentFileIndex]) return;
+  localStorage.setItem(getStateKey(currentExam.id, currentDeck.id), JSON.stringify({
     displayName: loadedFiles[currentFileIndex].displayName,
     page: currentPage
   }));
 }
 
+// ===== 1. ホーム画面（資格一覧）の描画 =====
 async function renderHome() {
   studyView.style.display = 'none';
+  deckView.style.display = 'none';
   homeView.style.display = 'block';
   currentExam = null;
+  currentDeck = null;
 
   let allRecords = [];
   try {
@@ -569,54 +694,76 @@ async function renderHome() {
   examGrid.innerHTML = '';
 
   examList.forEach(exam => {
-    const count = allRecords.filter(r => belongsToExam(r, exam.id)).length;
+    const decks = getDecksForExam(exam.id);
+    const fileCount = allRecords.filter(r => belongsToExam(r, exam.id)).length;
     const card = document.createElement('div');
-    card.className = 'exam-card';
+    card.className = 'item-card';
 
     const title = document.createElement('div');
-    title.className = 'exam-card-title';
+    title.className = 'item-card-title';
     title.textContent = exam.name;
 
     const meta = document.createElement('div');
-    meta.className = 'exam-card-meta';
-    meta.innerHTML = `<span>タップして学習開始</span><span class="exam-count-pill">${count}ファイル</span>`;
+    meta.className = 'item-card-meta';
+    meta.innerHTML = `<span>教材 ${decks.length}種類</span><span class="count-pill">計 ${fileCount}ファイル</span>`;
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'card-icon-btn';
+    editBtn.title = '資格名を変更';
+    editBtn.textContent = '✎';
+    editBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const nextName = prompt('資格名を変更します：', exam.name);
+      if (!nextName || !nextName.trim()) return;
+      exam.name = nextName.trim();
+      saveExamList(examList);
+      renderHome();
+    });
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
-    delBtn.className = 'exam-del-btn';
-    delBtn.title = 'この資格を一覧から削除';
+    delBtn.className = 'card-icon-btn del';
+    delBtn.title = 'この資格を削除';
     delBtn.textContent = '×';
     delBtn.addEventListener('click', async e => {
       e.stopPropagation();
-      if (!confirm(`「${exam.name}」を一覧から削除しますか？\n（登録されているPDFデータも削除されます）`)) return;
+      if (!confirm(`「${exam.name}」を一覧から削除しますか？\n（中の教材とPDFデータもすべて削除されます）`)) return;
       await clearExamInDB(exam.id);
-      localStorage.removeItem(STATE_KEY_PREFIX + exam.id);
+      const dMap = loadDecksMap();
+      delete dMap[exam.id];
+      saveDecksMap(dMap);
       examList = examList.filter(x => x.id !== exam.id);
       saveExamList(examList);
       renderHome();
     });
 
-    card.appendChild(delBtn);
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+
+    card.appendChild(actions);
     card.appendChild(title);
     card.appendChild(meta);
-    card.addEventListener('click', () => openExam(exam));
+    card.addEventListener('click', () => renderDeckList(exam));
     examGrid.appendChild(card);
   });
 
   const addCard = document.createElement('div');
-  addCard.className = 'add-exam-card';
+  addCard.className = 'add-card';
   addCard.innerHTML = `
-    <div class="add-exam-plus">＋</div>
+    <div class="add-plus">＋</div>
     <div style="font-weight:bold;font-size:0.95rem;">新しい資格を追加</div>
     <div style="font-size:0.75rem;color:#cbd5e1;margin-top:3px;">例：応用情報、ITパスポート など</div>
   `;
   addCard.addEventListener('click', () => {
     const inputName = prompt('追加する資格名を入力してください\n（例：ITパスポート、応用情報、AWS CLF など）');
     if (!inputName || !inputName.trim()) return;
-    const trimmed = inputName.trim();
     const newExam = {
       id: 'exam_' + Date.now(),
-      name: trimmed
+      name: inputName.trim()
     };
     examList.push(newExam);
     saveExamList(examList);
@@ -625,13 +772,109 @@ async function renderHome() {
   examGrid.appendChild(addCard);
 }
 
-async function openExam(exam) {
+// ===== 2. 教材一覧画面（資格の中のサブフォルダ）の描画 =====
+async function renderDeckList(exam) {
   currentExam = exam;
+  currentDeck = null;
   homeView.style.display = 'none';
-  studyView.style.display = 'flex';
-  currentExamBadge.textContent = exam.name;
+  studyView.style.display = 'none';
+  deckView.style.display = 'block';
+  deckViewTitle.textContent = exam.name;
 
-  const saved = await loadFilesByExam(exam.id);
+  let allRecords = [];
+  try {
+    allRecords = await getAllRecordsFromDB();
+  } catch (e) {}
+
+  const decks = getDecksForExam(exam.id);
+  deckGrid.innerHTML = '';
+
+  decks.forEach(deck => {
+    const count = allRecords.filter(r => belongsToDeck(r, exam.id, deck.id)).length;
+    const card = document.createElement('div');
+    card.className = 'item-card';
+
+    const title = document.createElement('div');
+    title.className = 'item-card-title';
+    title.textContent = deck.name;
+
+    const meta = document.createElement('div');
+    meta.className = 'item-card-meta';
+    meta.innerHTML = `<span>タップして暗記開始</span><span class="count-pill">${count}ファイル</span>`;
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'card-icon-btn';
+    editBtn.title = '教材名を変更';
+    editBtn.textContent = '✎';
+    editBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const nextName = prompt('教材名を変更します：', deck.name);
+      if (!nextName || !nextName.trim()) return;
+      deck.name = nextName.trim();
+      setDecksForExam(exam.id, decks);
+      renderDeckList(exam);
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'card-icon-btn del';
+    delBtn.title = 'この教材を削除';
+    delBtn.textContent = '×';
+    delBtn.addEventListener('click', async e => {
+      e.stopPropagation();
+      if (!confirm(`教材「${deck.name}」を削除しますか？\n（この教材内のPDFデータも削除されます）`)) return;
+      await clearDeckInDB(exam.id, deck.id);
+      localStorage.removeItem(getStateKey(exam.id, deck.id));
+      const updated = decks.filter(d => d.id !== deck.id);
+      setDecksForExam(exam.id, updated);
+      renderDeckList(exam);
+    });
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+
+    card.appendChild(actions);
+    card.appendChild(title);
+    card.appendChild(meta);
+    card.addEventListener('click', () => openDeck(exam, deck));
+    deckGrid.appendChild(card);
+  });
+
+  const addCard = document.createElement('div');
+  addCard.className = 'add-card';
+  addCard.innerHTML = `
+    <div class="add-plus">＋</div>
+    <div style="font-weight:bold;font-size:0.95rem;">新しい教材を追加</div>
+    <div style="font-size:0.75rem;color:#cbd5e1;margin-top:3px;">例：テキスト、過去問演習、模擬試験 など</div>
+  `;
+  addCard.addEventListener('click', () => {
+    const inputName = prompt(`「${exam.name}」に追加する教材名を入力してください\n（例：テキスト、過去問、模試、単語帳 など）`);
+    if (!inputName || !inputName.trim()) return;
+    const newDeck = {
+      id: 'deck_' + Date.now(),
+      name: inputName.trim()
+    };
+    decks.push(newDeck);
+    setDecksForExam(exam.id, decks);
+    renderDeckList(exam);
+  });
+  deckGrid.appendChild(addCard);
+}
+
+// ===== 3. 暗記ページ（PDF閲覧）を開く =====
+async function openDeck(exam, deck) {
+  currentExam = exam;
+  currentDeck = deck;
+  homeView.style.display = 'none';
+  deckView.style.display = 'none';
+  studyView.style.display = 'flex';
+  currentContextBadge.textContent = `${exam.name} / ${deck.name}`;
+
+  const saved = await loadFilesByDeck(exam.id, deck.id);
   if (saved.length === 0) {
     loadedFiles = [];
     showEmptyState();
@@ -644,7 +887,10 @@ async function openExam(exam) {
 
   let startIdx = 0;
   let startPage = 1;
-  const lastStateRaw = localStorage.getItem(STATE_KEY_PREFIX + exam.id);
+  const lastStateRaw =
+    localStorage.getItem(getStateKey(exam.id, deck.id)) ||
+    (deck.id === 'default' ? localStorage.getItem(LEGACY_STATE_PREFIX + exam.id) : null);
+
   if (lastStateRaw) {
     try {
       const st = JSON.parse(lastStateRaw);
@@ -660,6 +906,7 @@ async function openExam(exam) {
   await loadChapterByIndex(startIdx, startPage);
 }
 
+// --- PDF 解析・描画 ---
 function isOrangeRGB(r, g, b) {
   return (r >= 200 && g >= 95 && g <= 215 && b <= 90);
 }
@@ -977,8 +1224,8 @@ function showEmptyState() {
   overlayLayer.innerHTML = '';
   pdfStage.style.display = 'none';
   emptyGuide.style.display = 'block';
-  const label = currentExam ? currentExam.name : '';
-  guideTitle.textContent = `${label} PDF暗記シート`;
+  const label = currentExam && currentDeck ? `${currentExam.name} / ${currentDeck.name}` : '';
+  guideTitle.textContent = label;
   guideTargetText.textContent = label;
   fileSelect.innerHTML = '<option>PDF未選択</option>';
   fileSelect.disabled = true;
@@ -1007,12 +1254,21 @@ function refreshFileSelectUI() {
   pdfStage.style.display = 'block';
 }
 
-homeBtn.addEventListener('click', () => {
+// --- ナビゲーション・操作イベント ---
+backToHomeBtn.addEventListener('click', () => {
   renderHome();
 });
 
+backToDecksBtn.addEventListener('click', () => {
+  if (currentExam) {
+    renderDeckList(currentExam);
+  } else {
+    renderHome();
+  }
+});
+
 pdfInput.addEventListener('change', async e => {
-  if (!currentExam) return;
+  if (!currentExam || !currentDeck) return;
   const files = Array.from(e.target.files || []);
   if (files.length === 0) return;
 
@@ -1026,13 +1282,13 @@ pdfInput.addEventListener('change', async e => {
   const map = new Map();
   loadedFiles.forEach(item => map.set(item.displayName, item));
   newItems.forEach(item => map.set(item.displayName, {
-    dbKey: makeDBKey(currentExam.id, item.displayName),
+    dbKey: makeDBKey(currentExam.id, currentDeck.id, item.displayName),
     displayName: item.displayName,
     buffer: item.buffer
   }));
 
   loadedFiles = Array.from(map.values()).sort(naturalSortFiles);
-  await saveFilesToDB(currentExam.id, newItems);
+  await saveFilesToDB(currentExam.id, currentDeck.id, newItems);
 
   refreshFileSelectUI();
 
@@ -1094,17 +1350,17 @@ toggleAllBtn.addEventListener('click', () => {
 });
 
 clearStorageBtn.addEventListener('click', async () => {
-  if (!currentExam) return;
-  if (!confirm(`「${currentExam.name}」に保存されているPDFデータをすべて削除しますか？\n（他の資格のデータは残ります）`)) return;
-  await clearExamInDB(currentExam.id);
-  localStorage.removeItem(STATE_KEY_PREFIX + currentExam.id);
+  if (!currentExam || !currentDeck) return;
+  if (!confirm(`「${currentExam.name} / ${currentDeck.name}」のPDFデータをすべて削除しますか？\n（他の教材・資格のデータは残ります）`)) return;
+  await clearDeckInDB(currentExam.id, currentDeck.id);
+  localStorage.removeItem(getStateKey(currentExam.id, currentDeck.id));
   loadedFiles = [];
   showEmptyState();
 });
 
 let resizeTimer = null;
 window.addEventListener('resize', () => {
-  if (!currentExam || !pdfDoc || !isAutoFit) return;
+  if (!currentExam || !currentDeck || !pdfDoc || !isAutoFit) return;
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     renderPage(currentPage);
@@ -1112,7 +1368,7 @@ window.addEventListener('resize', () => {
 });
 
 window.addEventListener('keydown', e => {
-  if (!currentExam || !pdfDoc) return;
+  if (!currentExam || !currentDeck || !pdfDoc) return;
   if (e.key === 'ArrowRight' && currentPage < pdfDoc.numPages) {
     currentPage++;
     renderPage(currentPage);

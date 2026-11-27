@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdf-anki-pwa-v1';
+const CACHE_NAME = 'pdf-anki-pwa-v2';
 const ASSETS = [
   './',
   './anki-app.html',
