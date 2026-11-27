@@ -63,9 +63,7 @@
     align-items: center;
     gap: 5px;
   }
-  .back-pill-btn:hover {
-    background: rgba(255, 255, 255, 0.24);
-  }
+  .back-pill-btn:hover { background: rgba(255, 255, 255, 0.24); }
   .view-header {
     text-align: center;
     color: #fff;
@@ -149,14 +147,8 @@
     cursor: pointer;
     padding: 0;
   }
-  .card-icon-btn:hover {
-    background: #e2e8f0;
-    color: #0f172a;
-  }
-  .card-icon-btn.del:hover {
-    background: #fee2e2;
-    color: #dc2626;
-  }
+  .card-icon-btn:hover { background: #e2e8f0; color: #0f172a; }
+  .card-icon-btn.del:hover { background: #fee2e2; color: #dc2626; }
   .add-card {
     background: rgba(255, 255, 255, 0.08);
     border: 2px dashed #64748b;
@@ -231,7 +223,7 @@
     border: 1px solid #f9a8d4;
     padding: 4px 8px;
     border-radius: 6px;
-    max-width: 150px;
+    max-width: 140px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -260,17 +252,17 @@
     touch-action: manipulation;
   }
   #fileSelect {
-    max-width: 145px;
+    max-width: 140px;
     font-weight: bold;
     color: #0f172a;
     background: #f8fafc;
   }
   @media (min-width: 640px) {
-    #fileSelect { max-width: 240px; }
-    .current-badge { max-width: 240px; font-size: 0.84rem; }
+    #fileSelect { max-width: 230px; }
+    .current-badge { max-width: 220px; font-size: 0.84rem; }
     button, select, .file-btn { font-size: 0.84rem; padding: 6px 10px; }
   }
-  button:hover:not(:disabled):not(.card-icon-btn):not(.back-pill-btn) { background: #fdf2f8; }
+  button:hover:not(:disabled):not(.card-icon-btn):not(.back-pill-btn):not(.sticky-mini-btn) { background: #fdf2f8; }
   button:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-toggle {
     background: #fce7f3;
@@ -279,6 +271,20 @@
     font-weight: bold;
   }
   .btn-toggle:hover:not(:disabled) { background: #fbcfe8; }
+  .btn-sticky {
+    background: #fef9c3;
+    color: #854d0e;
+    border-color: #fde047;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .btn-sticky:hover:not(:disabled) { background: #fef08a; }
+  .btn-sticky.placing {
+    background: #eab308;
+    color: #fff;
+    border-color: #ca8a04;
+    box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.35);
+  }
   .btn-clear {
     color: #64748b;
     font-size: 0.75rem;
@@ -297,6 +303,16 @@
     padding: 3px 8px;
     border-radius: 99px;
     white-space: nowrap;
+  }
+  .place-banner {
+    display: none;
+    background: #fef08a;
+    color: #713f12;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 6px 10px;
+    border-bottom: 1px solid #eab308;
   }
   main {
     flex: 1;
@@ -324,11 +340,17 @@
     display: none;
     margin: 0 auto;
   }
+  .pdf-stage.placing-cursor {
+    cursor: crosshair;
+  }
   canvas { display: block; }
-  .overlay-layer {
+  .overlay-layer, .sticky-layer {
     position: absolute;
     inset: 0;
     pointer-events: none;
+  }
+  .sticky-layer {
+    z-index: 20;
   }
   .mask-box {
     position: absolute;
@@ -361,6 +383,161 @@
     white-space: nowrap;
     line-height: 1;
   }
+
+  /* ===== ユーザー自作付箋（メモ＆隠し暗記付箋） ===== */
+  .user-sticky {
+    position: absolute;
+    pointer-events: auto;
+    min-width: 110px;
+    max-width: 240px;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    user-select: none;
+    touch-action: none;
+    transition: box-shadow 0.12s ease;
+  }
+  .user-sticky.dragging {
+    box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+    opacity: 0.94;
+    z-index: 50;
+  }
+  /* カラーバリエーション */
+  .user-sticky.color-yellow { background: #fef08a; border: 1px solid #eab308; color: #422006; }
+  .user-sticky.color-pink   { background: #fbcfe8; border: 1px solid #ec4899; color: #500724; }
+  .user-sticky.color-green  { background: #bbf7d0; border: 1px solid #22c55e; color: #052e16; }
+  .user-sticky.color-blue   { background: #bae6fd; border: 1px solid #0284c7; color: #082f49; }
+
+  .sticky-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 3px 5px;
+    background: rgba(0,0,0,0.06);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    cursor: grab;
+    border-radius: 5px 5px 0 0;
+  }
+  .sticky-head:active { cursor: grabbing; }
+  .sticky-drag-grip {
+    font-size: 0.7rem;
+    opacity: 0.65;
+    letter-spacing: 1px;
+  }
+  .sticky-head-btns {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .sticky-mini-btn {
+    border: none;
+    background: rgba(255,255,255,0.65);
+    color: inherit;
+    font-size: 0.68rem;
+    padding: 1px 4px;
+    border-radius: 3px;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  .sticky-mini-btn:hover { background: #fff; }
+  .sticky-body {
+    padding: 6px 8px;
+    word-break: break-word;
+    white-space: pre-wrap;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* 隠し付箋（暗記モード）で閉じている状態 */
+  .user-sticky.is-mask.masked .sticky-body {
+    background: #0284c7;
+    color: #fff;
+    text-align: center;
+    border-radius: 0 0 5px 5px;
+  }
+  .user-sticky.is-mask.masked .sticky-text {
+    display: none;
+  }
+  .user-sticky.is-mask.masked .sticky-mask-label {
+    display: inline;
+    font-size: 0.74rem;
+  }
+  .sticky-mask-label {
+    display: none;
+  }
+
+  /* ===== 付箋作成・編集モーダル ===== */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(15, 23, 42, 0.65);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 400px;
+    width: 100%;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+  .modal-card h3 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    color: #0f172a;
+  }
+  .modal-card textarea {
+    width: 100%;
+    height: 92px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-family: inherit;
+    font-size: 0.92rem;
+    resize: vertical;
+  }
+  .modal-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 12px 0 16px;
+  }
+  .color-swatches {
+    display: flex;
+    gap: 6px;
+  }
+  .swatch-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    padding: 0;
+    cursor: pointer;
+  }
+  .swatch-btn.active {
+    border-color: #0f172a;
+    transform: scale(1.12);
+  }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .btn-primary-solid {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    font-weight: bold;
+    padding: 7px 16px;
+  }
+  .btn-primary-solid:hover { background: var(--primary-dark); }
 </style>
 </head>
 <body>
@@ -406,6 +583,7 @@
       </div>
 
       <div class="group">
+        <button id="addStickyBtn" class="btn-sticky" disabled title="ページ上の好きな場所に付箋を貼る">📌 ＋付箋</button>
         <button id="fitBtn" disabled title="画面幅にぴったり合わせる">⇔ 全体</button>
         <button id="zoomOutBtn" disabled>－</button>
         <span id="zoomLabel" style="font-size:0.78rem;min-width:38px;text-align:center;">100%</span>
@@ -417,6 +595,10 @@
     </div>
   </header>
 
+  <div class="place-banner" id="placeBanner">
+    📌 付箋を貼りたい場所をタップしてください（キャンセルは「📌 貼付中…」をもう一度押します）
+  </div>
+
   <main id="mainArea">
     <div class="empty-guide" id="emptyGuide">
       <h2 id="guideTitle" style="margin-top:0;color:#db2777;font-size:1.2rem;">PDF暗記シート</h2>
@@ -426,7 +608,7 @@
       </p>
       <p style="color:#64748b;font-size:0.8rem;margin-bottom:0;line-height:1.65;">
         ・取り込んだPDFは教材ごとにスマホ内へ自動保存されます<br>
-        ・左上の「📚 教材一覧」から同じ資格の別教材に切り替えられます<br>
+        ・「📌 ＋付箋」でページ上の好きな場所にメモや隠し付箋を貼れます<br>
         ・オフライン環境（地下鉄や機内モード）でもそのまま学習できます
       </p>
     </div>
@@ -434,8 +616,33 @@
     <div class="pdf-stage" id="pdfStage">
       <canvas id="pdfCanvas"></canvas>
       <div class="overlay-layer" id="overlayLayer"></div>
+      <div class="sticky-layer" id="stickyLayer"></div>
     </div>
   </main>
+</div>
+
+<!-- ===== 付箋入力モーダル ===== -->
+<div class="modal-backdrop" id="stickyModal">
+  <div class="modal-card">
+    <h3 id="stickyModalTitle">📌 付箋の内容を入力</h3>
+    <textarea id="stickyTextInput" placeholder="覚えたい語呂合わせやポイントを入力..."></textarea>
+    <div class="modal-options">
+      <div class="color-swatches" id="colorSwatches">
+        <button type="button" class="swatch-btn active" data-color="yellow" style="background:#fef08a;" title="黄色"></button>
+        <button type="button" class="swatch-btn" data-color="pink" style="background:#fbcfe8;" title="ピンク"></button>
+        <button type="button" class="swatch-btn" data-color="green" style="background:#bbf7d0;" title="グリーン"></button>
+        <button type="button" class="swatch-btn" data-color="blue" style="background:#bae6fd;" title="ブルー"></button>
+      </div>
+      <label style="font-size:0.82rem;font-weight:bold;color:#0369a1;display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="stickyIsMaskCheck">
+        🙈 隠し暗記付箋にする
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="stickyCancelBtn">キャンセル</button>
+      <button type="button" id="stickySaveBtn" class="btn-primary-solid">貼る / 保存</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -452,6 +659,7 @@ const DB_NAME = 'fe_pdf_anki_db';
 const STORE_NAME = 'pdf_files';
 const EXAMS_LIST_KEY = 'pdf_anki_exams_list_v1';
 const DECKS_MAP_KEY = 'pdf_anki_decks_map_v1';
+const STICKIES_MAP_KEY = 'pdf_anki_stickies_map_v1';
 const STATE_KEY_PREFIX = 'fe_pdf_anki_state_v4_';
 const LEGACY_STATE_PREFIX = 'fe_pdf_anki_state_v3_';
 
@@ -495,7 +703,6 @@ function saveDecksMap(map) {
 function getDecksForExam(examId) {
   const map = loadDecksMap();
   if (!Array.isArray(map[examId]) || map[examId].length === 0) {
-    // 初回はデフォルトの教材（既存PDFがある場合はそこに自動引き継ぎ）を1つ用意
     map[examId] = [
       { id: 'default', name: 'メイン教材（テキスト・ドリル）' }
     ];
@@ -508,6 +715,45 @@ function setDecksForExam(examId, decks) {
   const map = loadDecksMap();
   map[examId] = decks;
   saveDecksMap(map);
+}
+
+// --- 付箋データ管理（資格ID + 教材ID + ファイル名 + ページ番号ごと） ---
+function loadStickiesMap() {
+  try {
+    const raw = localStorage.getItem(STICKIES_MAP_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (e) {}
+  return {};
+}
+
+function saveStickiesMap(map) {
+  localStorage.setItem(STICKIES_MAP_KEY, JSON.stringify(map));
+}
+
+function getPageStickyKey(examId, deckId, fileName, pageNum) {
+  return `${examId}::${deckId}::${fileName}::p${pageNum}`;
+}
+
+function getCurrentPageStickies() {
+  if (!currentExam || !currentDeck || !loadedFiles[currentFileIndex]) return [];
+  const map = loadStickiesMap();
+  const key = getPageStickyKey(currentExam.id, currentDeck.id, loadedFiles[currentFileIndex].displayName, currentPage);
+  return Array.isArray(map[key]) ? map[key] : [];
+}
+
+function setCurrentPageStickies(list) {
+  if (!currentExam || !currentDeck || !loadedFiles[currentFileIndex]) return;
+  const map = loadStickiesMap();
+  const key = getPageStickyKey(currentExam.id, currentDeck.id, loadedFiles[currentFileIndex].displayName, currentPage);
+  if (list.length === 0) {
+    delete map[key];
+  } else {
+    map[key] = list;
+  }
+  saveStickiesMap(map);
 }
 
 let examList = loadExamList();
@@ -523,6 +769,12 @@ let isAutoFit = true;
 let allRevealed = false;
 let renderTask = null;
 
+// 付箋配置・編集用ステート
+let isPlacingSticky = false;
+let pendingStickyPos = { xPct: 0.25, yPct: 0.2 };
+let editingStickyId = null;
+let selectedStickyColor = 'yellow';
+
 const homeView = document.getElementById('homeView');
 const examGrid = document.getElementById('examGrid');
 const deckView = document.getElementById('deckView');
@@ -537,6 +789,8 @@ const fileSelect = document.getElementById('fileSelect');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const pageSelect = document.getElementById('pageSelect');
+const addStickyBtn = document.getElementById('addStickyBtn');
+const placeBanner = document.getElementById('placeBanner');
 const fitBtn = document.getElementById('fitBtn');
 const zoomOutBtn = document.getElementById('zoomOutBtn');
 const zoomInBtn = document.getElementById('zoomInBtn');
@@ -551,8 +805,17 @@ const pdfStage = document.getElementById('pdfStage');
 const canvas = document.getElementById('pdfCanvas');
 const ctx = canvas.getContext('2d');
 const overlayLayer = document.getElementById('overlayLayer');
+const stickyLayer = document.getElementById('stickyLayer');
 
-// --- IndexedDB 操作（資格ID + 教材ID の3階層対応・旧データ互換） ---
+const stickyModal = document.getElementById('stickyModal');
+const stickyModalTitle = document.getElementById('stickyModalTitle');
+const stickyTextInput = document.getElementById('stickyTextInput');
+const colorSwatches = document.getElementById('colorSwatches');
+const stickyIsMaskCheck = document.getElementById('stickyIsMaskCheck');
+const stickyCancelBtn = document.getElementById('stickyCancelBtn');
+const stickySaveBtn = document.getElementById('stickySaveBtn');
+
+// --- IndexedDB 操作 ---
 function openDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
@@ -582,7 +845,6 @@ async function getAllRecordsFromDB() {
   });
 }
 
-// レコードがどの資格に属するか判定
 function getRecordExamId(rec) {
   if (rec.examId) return rec.examId;
   if (rec.subject) return rec.subject;
@@ -592,7 +854,6 @@ function getRecordExamId(rec) {
   return 'fe';
 }
 
-// レコードがどの教材に属するか判定（旧2階層データは 'default' 教材として扱う）
 function getRecordDeckId(rec) {
   if (rec.deckId) return rec.deckId;
   if (rec.name) {
@@ -678,8 +939,9 @@ function saveLastState() {
   }));
 }
 
-// ===== 1. ホーム画面（資格一覧）の描画 =====
+// ===== 1. ホーム画面（資格一覧） =====
 async function renderHome() {
+  setPlacingMode(false);
   studyView.style.display = 'none';
   deckView.style.display = 'none';
   homeView.style.display = 'block';
@@ -772,8 +1034,9 @@ async function renderHome() {
   examGrid.appendChild(addCard);
 }
 
-// ===== 2. 教材一覧画面（資格の中のサブフォルダ）の描画 =====
+// ===== 2. 教材一覧画面 =====
 async function renderDeckList(exam) {
+  setPlacingMode(false);
   currentExam = exam;
   currentDeck = null;
   homeView.style.display = 'none';
@@ -865,7 +1128,7 @@ async function renderDeckList(exam) {
   deckGrid.appendChild(addCard);
 }
 
-// ===== 3. 暗記ページ（PDF閲覧）を開く =====
+// ===== 3. 暗記ページ（PDF閲覧） =====
 async function openDeck(exam, deck) {
   currentExam = exam;
   currentDeck = deck;
@@ -904,6 +1167,200 @@ async function openDeck(exam, deck) {
 
   isAutoFit = true;
   await loadChapterByIndex(startIdx, startPage);
+}
+
+// --- 付箋 UI 描画・ドラッグ・編集 ---
+function setPlacingMode(active) {
+  isPlacingSticky = active;
+  addStickyBtn.classList.toggle('placing', active);
+  addStickyBtn.textContent = active ? '📌 貼付中…' : '📌 ＋付箋';
+  placeBanner.style.display = active ? 'block' : 'none';
+  pdfStage.classList.toggle('placing-cursor', active);
+}
+
+function openStickyModal(mode, stickyObj = null) {
+  if (mode === 'create') {
+    editingStickyId = null;
+    stickyModalTitle.textContent = '📌 新しい付箋を貼る';
+    stickyTextInput.value = '';
+    selectedStickyColor = 'yellow';
+    stickyIsMaskCheck.checked = false;
+  } else {
+    editingStickyId = stickyObj.id;
+    stickyModalTitle.textContent = '✎ 付箋を編集';
+    stickyTextInput.value = stickyObj.text;
+    selectedStickyColor = stickyObj.color || 'yellow';
+    stickyIsMaskCheck.checked = !!stickyObj.isMask;
+  }
+  updateColorSwatchUI();
+  stickyModal.style.display = 'flex';
+  setTimeout(() => stickyTextInput.focus(), 50);
+}
+
+function closeStickyModal() {
+  stickyModal.style.display = 'none';
+  editingStickyId = null;
+}
+
+function updateColorSwatchUI() {
+  colorSwatches.querySelectorAll('.swatch-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.color === selectedStickyColor);
+  });
+}
+
+colorSwatches.addEventListener('click', e => {
+  const btn = e.target.closest('.swatch-btn');
+  if (!btn) return;
+  selectedStickyColor = btn.dataset.color;
+  updateColorSwatchUI();
+});
+
+stickyIsMaskCheck.addEventListener('change', () => {
+  if (stickyIsMaskCheck.checked && selectedStickyColor === 'yellow') {
+    selectedStickyColor = 'blue';
+    updateColorSwatchUI();
+  }
+});
+
+stickyCancelBtn.addEventListener('click', closeStickyModal);
+
+stickySaveBtn.addEventListener('click', () => {
+  const text = stickyTextInput.value.trim();
+  if (!text) {
+    alert('付箋の文字を入力してください');
+    return;
+  }
+  const list = getCurrentPageStickies();
+  if (editingStickyId) {
+    const target = list.find(s => s.id === editingStickyId);
+    if (target) {
+      target.text = text;
+      target.color = selectedStickyColor;
+      target.isMask = stickyIsMaskCheck.checked;
+    }
+  } else {
+    list.push({
+      id: 'st_' + Date.now(),
+      xPct: pendingStickyPos.xPct,
+      yPct: pendingStickyPos.yPct,
+      text,
+      color: selectedStickyColor,
+      isMask: stickyIsMaskCheck.checked
+    });
+  }
+  setCurrentPageStickies(list);
+  closeStickyModal();
+  renderStickies();
+});
+
+function renderStickies() {
+  stickyLayer.innerHTML = '';
+  const list = getCurrentPageStickies();
+  const stageW = pdfStage.offsetWidth || 1;
+  const stageH = pdfStage.offsetHeight || 1;
+
+  list.forEach(st => {
+    const el = document.createElement('div');
+    el.className = `user-sticky color-${st.color || 'yellow'}`;
+    if (st.isMask) {
+      el.classList.add('is-mask', 'masked');
+    }
+    el.style.left = `${Math.max(0, Math.min(st.xPct * stageW, stageW - 60))}px`;
+    el.style.top = `${Math.max(0, Math.min(st.yPct * stageH, stageH - 36))}px`;
+
+    const head = document.createElement('div');
+    head.className = 'sticky-head';
+    head.innerHTML = `<span class="sticky-drag-grip">⋮⋮ 移動</span>`;
+
+    const btns = document.createElement('div');
+    btns.className = 'sticky-head-btns';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'sticky-mini-btn';
+    editBtn.title = '編集';
+    editBtn.textContent = '✎';
+    editBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      openStickyModal('edit', st);
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'sticky-mini-btn';
+    delBtn.title = '付箋をはがす';
+    delBtn.textContent = '×';
+    delBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!confirm('この付箋をはがしますか？')) return;
+      const updated = getCurrentPageStickies().filter(item => item.id !== st.id);
+      setCurrentPageStickies(updated);
+      renderStickies();
+    });
+
+    btns.appendChild(editBtn);
+    btns.appendChild(delBtn);
+    head.appendChild(btns);
+
+    const body = document.createElement('div');
+    body.className = 'sticky-body';
+    body.innerHTML = `<span class="sticky-mask-label">🙈 タップで表示</span><span class="sticky-text"></span>`;
+    body.querySelector('.sticky-text').textContent = st.text;
+
+    if (st.isMask) {
+      body.addEventListener('click', e => {
+        e.stopPropagation();
+        el.classList.toggle('masked');
+      });
+    }
+
+    // ヘッダー部分のドラッグ（指＆マウス両対応）で自由移動
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0, isDragging = false;
+    head.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      e.stopPropagation();
+      isDragging = true;
+      el.classList.add('dragging');
+      head.setPointerCapture(e.pointerId);
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = parseFloat(el.style.left) || 0;
+      origTop = parseFloat(el.style.top) || 0;
+    });
+
+    head.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      const curW = pdfStage.offsetWidth || 1;
+      const curH = pdfStage.offsetHeight || 1;
+      const nextLeft = Math.max(0, Math.min(origLeft + (e.clientX - startX), curW - el.offsetWidth));
+      const nextTop = Math.max(0, Math.min(origTop + (e.clientY - startY), curH - el.offsetHeight));
+      el.style.left = `${nextLeft}px`;
+      el.style.top = `${nextTop}px`;
+    });
+
+    const finishDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      el.classList.remove('dragging');
+      const curW = pdfStage.offsetWidth || 1;
+      const curH = pdfStage.offsetHeight || 1;
+      const finalLeft = parseFloat(el.style.left) || 0;
+      const finalTop = parseFloat(el.style.top) || 0;
+      const currentList = getCurrentPageStickies();
+      const target = currentList.find(item => item.id === st.id);
+      if (target) {
+        target.xPct = finalLeft / curW;
+        target.yPct = finalTop / curH;
+        setCurrentPageStickies(currentList);
+      }
+    };
+    head.addEventListener('pointerup', finishDrag);
+    head.addEventListener('pointercancel', finishDrag);
+
+    el.appendChild(head);
+    el.appendChild(body);
+    stickyLayer.appendChild(el);
+  });
 }
 
 // --- PDF 解析・描画 ---
@@ -1172,11 +1629,15 @@ async function renderPage(num) {
     span.style.fontSize = `${Math.max(b.fontPx, 6)}px`;
     mask.appendChild(span);
 
-    mask.addEventListener('click', () => {
+    mask.addEventListener('click', e => {
+      if (isPlacingSticky) return;
+      e.stopPropagation();
       mask.classList.toggle('revealed');
     });
     overlayLayer.appendChild(mask);
   });
+
+  renderStickies();
 
   maskCountBadge.textContent = `${boxes.length}箇所`;
   pageSelect.value = num;
@@ -1203,6 +1664,7 @@ async function loadChapterByIndex(idx, targetPage = 1) {
   }
 
   pageSelect.disabled = false;
+  addStickyBtn.disabled = false;
   fitBtn.disabled = false;
   zoomOutBtn.disabled = false;
   zoomInBtn.disabled = false;
@@ -1220,8 +1682,10 @@ function naturalSortFiles(a, b) {
 }
 
 function showEmptyState() {
+  setPlacingMode(false);
   pdfDoc = null;
   overlayLayer.innerHTML = '';
+  stickyLayer.innerHTML = '';
   pdfStage.style.display = 'none';
   emptyGuide.style.display = 'block';
   const label = currentExam && currentDeck ? `${currentExam.name} / ${currentDeck.name}` : '';
@@ -1233,6 +1697,7 @@ function showEmptyState() {
   pageSelect.disabled = true;
   prevBtn.disabled = true;
   nextBtn.disabled = true;
+  addStickyBtn.disabled = true;
   fitBtn.disabled = true;
   zoomOutBtn.disabled = true;
   zoomInBtn.disabled = true;
@@ -1254,7 +1719,7 @@ function refreshFileSelectUI() {
   pdfStage.style.display = 'block';
 }
 
-// --- ナビゲーション・操作イベント ---
+// --- イベント設定 ---
 backToHomeBtn.addEventListener('click', () => {
   renderHome();
 });
@@ -1265,6 +1730,22 @@ backToDecksBtn.addEventListener('click', () => {
   } else {
     renderHome();
   }
+});
+
+addStickyBtn.addEventListener('click', () => {
+  if (!pdfDoc) return;
+  setPlacingMode(!isPlacingSticky);
+});
+
+pdfStage.addEventListener('click', e => {
+  if (!isPlacingSticky || !pdfDoc) return;
+  if (e.target.closest('.user-sticky')) return;
+  const rect = pdfStage.getBoundingClientRect();
+  const xPct = Math.max(0, Math.min((e.clientX - rect.left) / rect.width, 0.85));
+  const yPct = Math.max(0, Math.min((e.clientY - rect.top) / rect.height, 0.9));
+  pendingStickyPos = { xPct, yPct };
+  setPlacingMode(false);
+  openStickyModal('create');
 });
 
 pdfInput.addEventListener('change', async e => {
@@ -1347,6 +1828,9 @@ toggleAllBtn.addEventListener('click', () => {
   document.querySelectorAll('.mask-box').forEach(m => {
     m.classList.toggle('revealed', allRevealed);
   });
+  document.querySelectorAll('.user-sticky.is-mask').forEach(s => {
+    s.classList.toggle('masked', !allRevealed);
+  });
 });
 
 clearStorageBtn.addEventListener('click', async () => {
@@ -1369,6 +1853,7 @@ window.addEventListener('resize', () => {
 
 window.addEventListener('keydown', e => {
   if (!currentExam || !currentDeck || !pdfDoc) return;
+  if (stickyModal.style.display === 'flex') return;
   if (e.key === 'ArrowRight' && currentPage < pdfDoc.numPages) {
     currentPage++;
     renderPage(currentPage);
