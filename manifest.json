@@ -1,0 +1,17 @@
+{
+  "name": "資格試験 PDF暗記ノート",
+  "short_name": "PDF暗記ノート",
+  "start_url": "./anki-app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e293b",
+  "theme_color": "#ec4899",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%23ec4899'/><rect x='128' y='96' width='256' height='320' rx='28' fill='%23ffffff'/><rect x='172' y='164' width='168' height='28' rx='8' fill='%2338bdf8'/><rect x='172' y='232' width='120' height='28' rx='8' fill='%2338bdf8'/><rect x='172' y='300' width='152' height='28' rx='8' fill='%23fbcfe8'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
