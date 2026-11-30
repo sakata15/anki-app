@@ -159,6 +159,68 @@ body {
   margin-bottom: 6px;
 }
 
+/* ===== 端末間バックアップ・移行パネル ===== */
+.backup-panel {
+  margin-top: 28px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 18px 16px;
+  color: #f8fafc;
+  text-align: center;
+}
+.backup-title {
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: #f9a8d4;
+  margin-bottom: 6px;
+}
+.backup-desc {
+  margin: 0 0 14px;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.backup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
+.backup-btn.export {
+  background: #0284c7;
+  color: #fff;
+}
+.backup-btn.export:hover:not(:disabled) {
+  background: #0369a1;
+}
+.backup-btn.import {
+  background: #10b981;
+  color: #fff;
+}
+.backup-btn.import:hover {
+  background: #059669;
+}
+.backup-status {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: #fde047;
+  min-height: 1.2em;
+}
+
 /* ===== 暗記ページ（閲覧画面） ===== */
 .study-view {
   display: none;
@@ -245,7 +307,7 @@ button, select {
   .current-badge { max-width: 220px; font-size: 0.84rem; }
   button, select, .file-btn { font-size: 0.84rem; padding: 6px 10px; }
 }
-button:hover:not(:disabled):not(.card-icon-btn):not(.back-pill-btn):not(.sticky-mini-btn) { background: #fdf2f8; }
+button:hover:not(:disabled):not(.card-icon-btn):not(.back-pill-btn):not(.sticky-mini-btn):not(.backup-btn) { background: #fdf2f8; }
 button:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-toggle {
   background: #fce7f3;

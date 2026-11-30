@@ -16,7 +16,9 @@ const STATE_KEY_PREFIX = 'fe_pdf_anki_state_v4_';
 const LEGACY_STATE_PREFIX = 'fe_pdf_anki_state_v3_';
 
 const DEFAULT_EXAMS = [
-  { id: 'fe', name: '基本情報' }
+  { id: 'fe', name: '基本情報' },
+  { id: 'az900', name: 'AZ-900' },
+  { id: 'pl900', name: 'PL-900' }
 ];
 
 function loadExamList() {
@@ -126,6 +128,9 @@ let selectedStickyColor = 'yellow';
 
 const homeView = document.getElementById('homeView');
 const examGrid = document.getElementById('examGrid');
+const exportDataBtn = document.getElementById('exportDataBtn');
+const importDataInput = document.getElementById('importDataInput');
+const backupStatus = document.getElementById('backupStatus');
 const deckView = document.getElementById('deckView');
 const backToHomeBtn = document.getElementById('backToHomeBtn');
 const deckViewTitle = document.getElementById('deckViewTitle');
@@ -287,6 +292,171 @@ function saveLastState() {
     page: currentPage
   }));
 }
+
+// ===== 端末間データ移行（エクスポート / インポート） =====
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const sub = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode.apply(null, sub);
+  }
+  return btoa(binary);
+}
+
+function base64ToArrayBuffer(base64) {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+exportDataBtn.addEventListener('click', async () => {
+  try {
+    exportDataBtn.disabled = true;
+    backupStatus.textContent = '⏳ データをまとめています...';
+
+    const allRecords = await getAllRecordsFromDB();
+    const serializedFiles = allRecords.map(rec => ({
+      name: rec.name,
+      examId: getRecordExamId(rec),
+      deckId: getRecordDeckId(rec),
+      displayName: rec.displayName || rec.name.split('::').pop(),
+      base64: arrayBufferToBase64(rec.buffer)
+    }));
+
+    const payload = {
+      app: 'pdf-anki-note',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      exams: loadExamList(),
+      decksMap: loadDecksMap(),
+      stickiesMap: loadStickiesMap(),
+      files: serializedFiles
+    };
+
+    const jsonStr = JSON.stringify(payload);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const filename = `pdf-anki-backup-${stamp}.json`;
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    backupStatus.textContent = `✅ 書き出し完了！（PDF ${serializedFiles.length}件・付箋含む）`;
+  } catch (err) {
+    console.error(err);
+    backupStatus.textContent = '❌ 書き出しに失敗しました';
+  } finally {
+    exportDataBtn.disabled = false;
+  }
+});
+
+importDataInput.addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+
+  try {
+    backupStatus.textContent = '⏳ バックアップを読み込んでいます...';
+    const text = await file.text();
+    const payload = JSON.parse(text);
+
+    if (payload.app !== 'pdf-anki-note' || !Array.isArray(payload.files)) {
+      alert('このアプリで書き出したバックアップファイル（.json）を選択してください。');
+      backupStatus.textContent = '';
+      importDataInput.value = '';
+      return;
+    }
+
+    const ok = confirm(
+      `バックアップデータを読み込みますか？\n` +
+      `（資格 ${payload.exams ? payload.exams.length : 0}件 / PDF ${payload.files.length}ファイル）\n\n` +
+      `※同じ名前のPDFや付箋は上書きされ、現在の端末にある別データはそのまま残ります。`
+    );
+    if (!ok) {
+      backupStatus.textContent = '';
+      importDataInput.value = '';
+      return;
+    }
+
+    // 1. 資格リストのマージ
+    if (Array.isArray(payload.exams)) {
+      const currentExams = loadExamList();
+      const examMap = new Map(currentExams.map(x => [x.id, x]));
+      payload.exams.forEach(x => examMap.set(x.id, x));
+      examList = Array.from(examMap.values());
+      saveExamList(examList);
+    }
+
+    // 2. 教材マップのマージ
+    if (payload.decksMap && typeof payload.decksMap === 'object') {
+      const curDecks = loadDecksMap();
+      for (const [examId, deckArr] of Object.entries(payload.decksMap)) {
+        if (!Array.isArray(deckArr)) continue;
+        const existing = Array.isArray(curDecks[examId]) ? curDecks[examId] : [];
+        const dMap = new Map(existing.map(d => [d.id, d]));
+        deckArr.forEach(d => dMap.set(d.id, d));
+        curDecks[examId] = Array.from(dMap.values());
+      }
+      saveDecksMap(curDecks);
+    }
+
+    // 3. 付箋マップのマージ
+    if (payload.stickiesMap && typeof payload.stickiesMap === 'object') {
+      const curStickies = loadStickiesMap();
+      for (const [pageKey, stArr] of Object.entries(payload.stickiesMap)) {
+        if (Array.isArray(stArr)) {
+          curStickies[pageKey] = stArr;
+        }
+      }
+      saveStickiesMap(curStickies);
+    }
+
+    // 4. PDFバイナリの復元（IndexedDBへ保存）
+    const db = await openDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      payload.files.forEach(f => {
+        const buf = base64ToArrayBuffer(f.base64);
+        const examId = f.examId || 'fe';
+        const deckId = f.deckId || 'default';
+        const displayName = f.displayName || f.name.split('::').pop();
+        store.put({
+          name: makeDBKey(examId, deckId, displayName),
+          examId,
+          deckId,
+          subject: examId,
+          displayName,
+          buffer: buf
+        });
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+
+    await renderHome();
+    backupStatus.textContent = `✅ 復元完了！（PDF ${payload.files.length}件・付箋を読み込みました）`;
+  } catch (err) {
+    console.error(err);
+    alert('ファイルの読み込みに失敗しました。ファイルが破損していないか確認してください。');
+    backupStatus.textContent = '❌ 読み込みに失敗しました';
+  } finally {
+    importDataInput.value = '';
+  }
+});
 
 // ===== 1. ホーム画面（資格一覧） =====
 async function renderHome() {

@@ -13,7 +13,6 @@
 <meta name="apple-mobile-web-app-title" content="PDF暗記ノート">
 <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%23ec4899'/><rect x='128' y='96' width='256' height='320' rx='28' fill='%23ffffff'/><rect x='172' y='164' width='168' height='28' rx='8' fill='%2338bdf8'/><rect x='172' y='232' width='120' height='28' rx='8' fill='%2338bdf8'/><rect x='172' y='300' width='152' height='28' rx='8' fill='%23fbcfe8'/></svg>">
 
-<!-- 分割したCSSの読み込み -->
 <link rel="stylesheet" href="./style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
@@ -26,6 +25,22 @@
     <p>学習する資格をタップしてください（＋から自由に資格を追加できます）</p>
   </div>
   <div class="card-grid" id="examGrid"></div>
+
+  <!-- 端末間データ移行（エクスポート / インポート） -->
+  <div class="backup-panel">
+    <div class="backup-title">🔄 端末間のデータ移行・バックアップ</div>
+    <p class="backup-desc">
+      資格・教材・取り込んだPDF・貼った付箋を1つのファイルにまとめて、PC・iPhone・iPad間で引き継げます。
+    </p>
+    <div class="backup-actions">
+      <button type="button" id="exportDataBtn" class="backup-btn export">📤 データを書き出し</button>
+      <label class="backup-btn import" title="書き出したバックアップファイルを選択して復元">
+        📥 データを読み込み
+        <input type="file" id="importDataInput" accept=".json,application/json">
+      </label>
+    </div>
+    <div id="backupStatus" class="backup-status"></div>
+  </div>
 </div>
 
 <!-- ===== 2. 教材一覧画面（資格の中のフォルダ分け） ===== -->
@@ -122,7 +137,6 @@
   </div>
 </div>
 
-<!-- 分割したJavaScriptの読み込み -->
 <script src="./app.js"></script>
 </body>
 </html>
