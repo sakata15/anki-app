@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pdf-anki-pwa-v6';
+const CACHE_NAME = 'pdf-anki-auto-cache';
 const ASSETS = [
   './',
   './index.html',
@@ -25,8 +25,23 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
+// ネットワーク優先（オンライン時は常に最新版を取得してキャッシュ自動更新、オフライン時はキャッシュから起動）
 self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request))
+    fetch(event.request)
+      .then(networkResponse => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, responseClone);
+          });
+        }
+        return networkResponse;
+      })
+      .catch(() => {
+        return caches.match(event.request);
+      })
   );
 });
