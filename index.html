@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<title>資格試験 PDF暗記アプリ</title>
+
+<!-- PWA設定（iOS / Android / PC共通） -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#ec4899">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PDF暗記ノート">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%23ec4899'/><rect x='128' y='96' width='256' height='320' rx='28' fill='%23ffffff'/><rect x='172' y='164' width='168' height='28' rx='8' fill='%2338bdf8'/><rect x='172' y='232' width='120' height='28' rx='8' fill='%2338bdf8'/><rect x='172' y='300' width='152' height='28' rx='8' fill='%23fbcfe8'/></svg>">
+
+<!-- 分割したCSSの読み込み -->
+<link rel="stylesheet" href="./style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+<!-- ===== 1. ホーム画面（資格一覧） ===== -->
+<div class="list-view" id="homeView">
+  <div class="view-header">
+    <h1>資格試験 PDF暗記ノート</h1>
+    <p>学習する資格をタップしてください（＋から自由に資格を追加できます）</p>
+  </div>
+  <div class="card-grid" id="examGrid"></div>
+</div>
+
+<!-- ===== 2. 教材一覧画面（資格の中のフォルダ分け） ===== -->
+<div class="list-view" id="deckView" style="display:none;">
+  <div class="top-nav-bar">
+    <button type="button" id="backToHomeBtn" class="back-pill-btn">🏠 資格一覧へ戻る</button>
+  </div>
+  <div class="view-header">
+    <h1 id="deckViewTitle">基本情報</h1>
+    <p>教材・問題集を選択してください（＋から教材を追加できます）</p>
+  </div>
+  <div class="card-grid" id="deckGrid"></div>
+</div>
+
+<!-- ===== 3. 暗記ページ（PDF演習画面） ===== -->
+<div class="study-view" id="studyView">
+  <header>
+    <div class="toolbar">
+      <div class="group">
+        <button type="button" id="backToDecksBtn" class="btn-nav" title="教材一覧に戻る">📚 教材一覧</button>
+        <span class="current-badge" id="currentContextBadge" title="現在の資格・教材">基本情報 / 教材1</span>
+        <label class="file-btn" title="この教材にPDFを追加">
+          📂 PDF追加
+          <input type="file" id="pdfInput" accept="application/pdf" multiple>
+        </label>
+        <select id="fileSelect" disabled title="章・テストを切り替え">
+          <option>PDF未選択</option>
+        </select>
+        <button id="prevBtn" disabled>◀</button>
+        <select id="pageSelect" disabled></select>
+        <button id="nextBtn" disabled>▶</button>
+      </div>
+
+      <div class="group">
+        <button id="addStickyBtn" class="btn-sticky" disabled title="ページ上の好きな場所に付箋を貼る">📌 ＋付箋</button>
+        <button id="fitBtn" disabled title="画面幅にぴったり合わせる">⇔ 全体</button>
+        <button id="zoomOutBtn" disabled>－</button>
+        <span id="zoomLabel" style="font-size:0.78rem;min-width:38px;text-align:center;">100%</span>
+        <button id="zoomInBtn" disabled>＋</button>
+        <button id="toggleAllBtn" class="btn-toggle" disabled>全表示/隠し</button>
+        <span class="status-badge" id="maskCountBadge">0箇所</span>
+        <button id="clearStorageBtn" class="btn-clear" disabled title="この教材のPDFデータを削除">🗑</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="place-banner" id="placeBanner">
+    📌 付箋を貼りたい場所をタップしてください（キャンセルは「📌 貼付中…」をもう一度押します）
+  </div>
+
+  <main id="mainArea">
+    <div class="empty-guide" id="emptyGuide">
+      <h2 id="guideTitle" style="margin-top:0;color:#db2777;font-size:1.2rem;">PDF暗記シート</h2>
+      <p style="color:#475569;font-size:0.9rem;line-height:1.7;">
+        左上の「<strong>📂 PDF追加</strong>」から、<br>
+        <strong id="guideTargetText">この教材</strong> のPDFファイルをまとめて選択できます。
+      </p>
+      <p style="color:#64748b;font-size:0.8rem;margin-bottom:0;line-height:1.65;">
+        ・取り込んだPDFは教材ごとにスマホ内へ自動保存されます<br>
+        ・「📌 ＋付箋」でページ上の好きな場所にメモや隠し付箋を貼れます<br>
+        ・オフライン環境（地下鉄や機内モード）でもそのまま学習できます
+      </p>
+    </div>
+
+    <div class="pdf-stage" id="pdfStage">
+      <canvas id="pdfCanvas"></canvas>
+      <div class="overlay-layer" id="overlayLayer"></div>
+      <div class="sticky-layer" id="stickyLayer"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== 付箋入力モーダル ===== -->
+<div class="modal-backdrop" id="stickyModal">
+  <div class="modal-card">
+    <h3 id="stickyModalTitle">📌 付箋の内容を入力</h3>
+    <textarea id="stickyTextInput" placeholder="覚えたい語呂合わせやポイントを入力..."></textarea>
+    <div class="modal-options">
+      <div class="color-swatches" id="colorSwatches">
+        <button type="button" class="swatch-btn active" data-color="yellow" style="background:#fef08a;" title="黄色"></button>
+        <button type="button" class="swatch-btn" data-color="pink" style="background:#fbcfe8;" title="ピンク"></button>
+        <button type="button" class="swatch-btn" data-color="green" style="background:#bbf7d0;" title="グリーン"></button>
+        <button type="button" class="swatch-btn" data-color="blue" style="background:#bae6fd;" title="ブルー"></button>
+      </div>
+      <label style="font-size:0.82rem;font-weight:bold;color:#0369a1;display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="stickyIsMaskCheck">
+        🙈 隠し暗記付箋にする
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="stickyCancelBtn">キャンセル</button>
+      <button type="button" id="stickySaveBtn" class="btn-primary-solid">貼る / 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分割したJavaScriptの読み込み -->
+<script src="./app.js"></script>
+</body>
+</html>
