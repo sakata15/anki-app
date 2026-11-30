@@ -1,7 +1,7 @@
 {
   "name": "資格試験 PDF暗記ノート",
   "short_name": "PDF暗記ノート",
-  "start_url": "./anki-app.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#1e293b",

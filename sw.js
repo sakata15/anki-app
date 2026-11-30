@@ -1,7 +1,7 @@
 const CACHE_NAME = 'pdf-anki-pwa-v5';
 const ASSETS = [
   './',
-  './anki-app.html',
+  './index.html',
   './style.css',
   './app.js',
   './manifest.json',
