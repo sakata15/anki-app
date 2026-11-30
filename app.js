@@ -16,9 +16,7 @@ const STATE_KEY_PREFIX = 'fe_pdf_anki_state_v4_';
 const LEGACY_STATE_PREFIX = 'fe_pdf_anki_state_v3_';
 
 const DEFAULT_EXAMS = [
-  { id: 'fe', name: '基本情報' },
-  { id: 'az900', name: 'AZ-900' },
-  { id: 'pl900', name: 'PL-900' }
+  { id: 'fe', name: '基本情報' }
 ];
 
 function loadExamList() {
